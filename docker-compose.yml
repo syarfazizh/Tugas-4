@@ -1,0 +1,47 @@
+version: '3.8'
+
+networks:
+  cap-dist-net:
+    driver: bridge
+
+services:
+  # KLUSTER CP: MongoDB (3-Node Replica Set)
+  mongo-node1:
+    image: mongo:6.0
+    container_name: mongo-node1
+    command: mongod --replSet rs0 --bind_ip_all
+    ports:
+      - "27017:27017"
+    networks:
+      - cap-dist-net
+
+  mongo-node2:
+    image: mongo:6.0
+    container_name: mongo-node2
+    command: mongod --replSet rs0 --bind_ip_all
+    networks:
+      - cap-dist-net
+
+  mongo-node3:
+    image: mongo:6.0
+    container_name: mongo-node3
+    command: mongod --replSet rs0 --bind_ip_all
+    networks:
+      - cap-dist-net
+
+  # KLUSTER AP: Apache Cassandra (2-Node Cluster)
+  cassandra-node1:
+    image: cassandra:4.0
+    container_name: cassandra-node1
+    ports:
+      - "9042:9042"
+    networks:
+      - cap-dist-net
+
+  cassandra-node2:
+    image: cassandra:4.0
+    container_name: cassandra-node2
+    environment:
+      - CASSANDRA_SEEDS=cassandra-node1
+    networks:
+      - cap-dist-net
